@@ -32,12 +32,25 @@ notPublic.addSubnet('fc00::', 7, 'ipv6');
 notPublic.addSubnet('fe80::', 10, 'ipv6');
 notPublic.addSubnet('ff00::', 8, 'ipv6');
 
+/** One spelling for an IPv6 address: lower case, hex groups, zeros compressed. */
+function standardIpv6(ip) {
+  return new URL(`http://[${ip}]`).hostname.slice(1, -1);
+}
+
 /** Returns a public IP address in plain form, or null. */
 function publicIp(value) {
   let ip = String(value || '').trim();
   // Some load balancers add a port: 203.0.113.7:5555 or [2001:db8::1]:5555.
   ip = ip.replace(/^\[(.*)\](:\d+)?$/, '$1').replace(/^([\d.]+):\d+$/, '$1');
-  ip = ip.split('%')[0].replace(/^::ffff:(?=\d+\.)/i, ''); // zone ID, IPv4-mapped
+  ip = ip.split('%')[0]; // zone ID
+  if (net.isIPv6(ip)) {
+    // An IPv4 address written as IPv6, in any spelling, is looked up as IPv4.
+    const mapped = /^::ffff:([0-9a-f]+):([0-9a-f]+)$/.exec(standardIpv6(ip));
+    if (mapped) {
+      const [high, low] = [parseInt(mapped[1], 16), parseInt(mapped[2], 16)];
+      ip = [high >> 8, high & 255, low >> 8, low & 255].join('.');
+    }
+  }
   const family = net.isIP(ip);
   if (!family || notPublic.check(ip, family === 6 ? 'ipv6' : 'ipv4')) return null;
   return ip;
@@ -50,7 +63,7 @@ function publicIp(value) {
  */
 function cacheKey(ip) {
   if (!ip.includes(':')) return ip;
-  const [head, tail] = new URL(`http://[${ip}]`).hostname.slice(1, -1).split('::');
+  const [head, tail] = standardIpv6(ip).split('::');
   const left = head ? head.split(':') : [];
   const right = tail ? tail.split(':') : [];
   const gap = tail === undefined ? [] : Array(8 - left.length - right.length).fill('0');

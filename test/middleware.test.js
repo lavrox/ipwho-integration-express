@@ -126,6 +126,21 @@ test('cleans ports and IPv4-mapped forms, and handles IPv6', async (t) => {
   assert.equal((await (await get('[2a02:8100::1]:443')).json()).ip, '2a02:8100::1');
 });
 
+test('IPv4 written as IPv6, in any spelling, is looked up as that IPv4 address', async (t) => {
+  const api = fakeApi();
+  const get = await serve(t, (app) => app.use(ipwho(options(api))));
+  const cases = [
+    ['::ffff:5b00:1', '91.0.0.1'],
+    ['::FFFF:5B00:0002', '91.0.0.2'],
+    ['0:0:0:0:0:ffff:5b00:3', '91.0.0.3'],
+    ['0000:0000:0000:0000:0000:ffff:91.0.0.4', '91.0.0.4'],
+    ['[::ffff:91.0.0.5]:443', '91.0.0.5'],
+  ];
+  for (const [sent, ip] of cases) assert.equal((await (await get(sent)).json()).ip, ip, sent);
+  assert.equal(api.calls.length, cases.length); // one each: they are different visitors
+  assert.equal((await (await get('::ffff:a00:1')).json()).error, 'no_public_ip'); // 10.0.0.1
+});
+
 test('a visitor cannot pick their address past the trusted proxy', async (t) => {
   const api = fakeApi();
   const get = await serve(t, (app) => app.use(ipwho(options(api))));
