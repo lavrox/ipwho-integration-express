@@ -287,7 +287,8 @@ function gate(name, isBlocked, options) {
     const blocked = code ? isBlocked(code) : unknown === 'block';
     if (!blocked) return next();
     res.set('Cache-Control', 'private, no-store');
-    if (onBlock) return onBlock(req, res, next);
+    // Express 4 doesn't catch a rejected promise, so it is passed to next() here.
+    if (onBlock) return void Promise.resolve(onBlock(req, res, next)).catch(next);
     return res.status(status).type('text').send('Sorry, this is not available in your country.');
   };
 }

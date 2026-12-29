@@ -276,6 +276,20 @@ test('blockCountries refuses a listed country and lets others through', async (t
   assert.equal(custom.status, 302);
 });
 
+test('an onBlock that fails refuses with an error, and does not crash', async (t) => {
+  const api = fakeApi();
+  const get = await serve(t, (app) => {
+    app.use(ipwho(options(api)));
+    app.use('/async', blockCountries(['DE'], { onBlock: async () => { throw new Error('view missing'); } }));
+    app.use('/sync', blockCountries(['DE'], { onBlock: () => { throw new Error('view missing'); } }));
+  });
+  for (const path of ['/async', '/sync']) {
+    const res = await get('91.0.0.1', path);
+    assert.equal(res.status, 500, path);
+    assert.equal(await res.text(), 'view missing', path);
+  }
+});
+
 test('allowCountries lets through only the listed countries', async (t) => {
   const api = fakeApi();
   const get = await serve(t, (app) => {

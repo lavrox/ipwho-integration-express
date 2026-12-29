@@ -79,8 +79,8 @@ export interface CountryGateOptions {
   unknown?: 'allow' | 'block';
   /** Status of a refusal. Default 403; 451 means "unavailable for legal reasons". */
   status?: number;
-  /** Send your own response instead. */
-  onBlock?: (req: Request, res: Response, next: NextFunction) => void;
+  /** Send your own response instead. It must send one (or call next). */
+  onBlock?: (req: Request, res: Response, next: NextFunction) => unknown;
 }
 
 export function ipwho(options?: IpwhoOptions): RequestHandler;
