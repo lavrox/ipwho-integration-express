@@ -97,7 +97,7 @@ Failures are printed with `console.warn`. Pass `onError` to send them elsewhere.
 
 ## Behind a proxy
 
-The middleware looks up `req.ip`, which follows Express's [`trust proxy`](https://expressjs.com/en/guide/behind-proxies.html) setting. Behind a proxy or load balancer, set it to the number of proxies you control. Too low, and every visitor looks like your proxy, so no country is known. Too high, or `true`, and a visitor can choose their own address and get past your rules. With no proxy, leave it unset. On a host that puts the address in its own header, pass `getIp`:
+The middleware looks up `req.ip`, which follows Express's [`trust proxy`](https://expressjs.com/en/guide/behind-proxies.html) setting. Behind a proxy or load balancer, set it to the number of proxies you control. Too low, and every visitor looks like your proxy: they all get no country, or the proxy's country, and no error says so. Too high, or `true`, and a visitor can choose their own address and get past your rules. With no proxy, leave it unset. On a host that puts the address in its own header, pass `getIp`:
 
 ```js
 app.use(ipwho({ getIp: (req) => req.get('cf-connecting-ip') })); // only if Cloudflare is in front
