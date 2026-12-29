@@ -69,7 +69,7 @@ export interface IpwhoOptions {
   /** Return true to make no lookup for this request. */
   skip?: (req: Request) => boolean | Promise<boolean>;
   /** Called when a lookup fails. Default: console.warn. */
-  onError?: (error: Error & { code: string; status?: number }) => void;
+  onError?: (error: Error & { code: string; status?: number }) => void | Promise<void>;
   /** Replaces the global fetch, for tests or an outbound proxy. */
   fetch?: typeof fetch;
 }

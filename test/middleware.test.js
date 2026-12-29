@@ -233,6 +233,28 @@ test('a throwing onError does not fail the request', async (t) => {
   assert.equal((await get('91.0.0.1')).status, 200);
 });
 
+test('an async onError that rejects does not crash the process', async (t) => {
+  const api = fakeApi(() => json(500, {}));
+  const get = await serve(t, (app) =>
+    app.use(ipwho(options(api, { onError: async () => { throw new Error('logger down'); } }))),
+  );
+  assert.equal((await get('91.0.0.1')).status, 200);
+  await new Promise((done) => setTimeout(done, 20)); // an unhandled rejection would fail the run here
+});
+
+test('a late burst refusal does not cut a longer pause short', async (t) => {
+  const api = fakeApi(async (url) => {
+    const burst = url.includes('91.0.0.2');
+    await new Promise((done) => setTimeout(done, burst ? 60 : 5));
+    return json(429, { error: burst ? 'burst_limit_exceeded' : 'rate_limit_exceeded' });
+  });
+  const get = await serve(t, (app) => app.use(ipwho(options(api))));
+  await Promise.all([get('91.0.0.1'), get('91.0.0.2')]);
+  await new Promise((done) => setTimeout(done, 1100));
+  assert.equal((await (await get('91.0.0.3')).json()).error, 'rate_limit_exceeded');
+  assert.equal(api.calls.length, 2);
+});
+
 test('blockCountries refuses a listed country and lets others through', async (t) => {
   const api = fakeApi();
   const get = await serve(t, (app) => {

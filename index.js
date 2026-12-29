@@ -138,7 +138,8 @@ function ipwho(options = {}) {
     error.code = code;
     error.status = status;
     try {
-      onError(error);
+      // An async handler that rejects must not crash the process.
+      Promise.resolve(onError(error)).catch(() => {});
     } catch {
       // A broken logger must not break the request.
     }
@@ -204,7 +205,8 @@ function ipwho(options = {}) {
     const code = typeof body?.error === 'string' ? body.error : status === 200 ? 'bad_response' : `http_${status}`;
     if (status === 401 || status === 403 || status === 429) {
       const wait = code === 'burst_limit_exceeded' ? SECOND : MINUTE;
-      paused = { until: Date.now() + wait, code };
+      // A short pause arriving late must not cut a longer one.
+      if (Date.now() + wait > paused.until) paused = { until: Date.now() + wait, code };
       return fail(code, 0, status);
     }
     return fail(code, MINUTE, status);
