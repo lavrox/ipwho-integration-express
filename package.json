@@ -1,0 +1,68 @@
+{
+  "name": "@ipwho/express",
+  "version": "0.1.0",
+  "description": "Express middleware for the IPWho.org IP geolocation API (https://www.ipwho.org): the visitor's country, currency, time zone and VPN/Tor flags on each request, with country block and allow lists.",
+  "license": "MIT",
+  "author": "Lavrox",
+  "main": "./index.js",
+  "types": "./index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "import": "./index.mjs",
+      "require": "./index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "index.mjs",
+    "index.d.ts"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node --test test/middleware.test.js",
+    "test:types": "tsc -p test/tsconfig.json",
+    "test:package": "bash scripts/check-package.sh",
+    "test:live": "node test/live.js",
+    "example": "node example/server.js",
+    "prepublishOnly": "npm test"
+  },
+  "keywords": [
+    "express",
+    "express-middleware",
+    "middleware",
+    "geoip",
+    "ip-geolocation",
+    "geolocation",
+    "country-blocking",
+    "geoblocking",
+    "vpn-detection",
+    "currency",
+    "timezone",
+    "ipwho",
+    "lavrox"
+  ],
+  "homepage": "https://www.ipwho.org",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lavrox/ipwho-integration-express.git"
+  },
+  "bugs": {
+    "url": "https://github.com/lavrox/ipwho-integration-express/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "peerDependencies": {
+    "express": "^4.18.0 || ^5.0.0"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.0",
+    "@types/node": "^22.0.0",
+    "express": "^5.0.0",
+    "typescript": "^5.9.0"
+  }
+}
